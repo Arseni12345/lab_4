@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Управление системой</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1><i class="fas fa-cogs"></i> Управление системой</h1>
+        <p>Централизованная панель управления сотрудниками, организациями и email рассылкой</p>
+    </div>
+
+    <div class="tabs-container">
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('employees')">
+                <i class="tab-icon fas fa-users"></i>
+                Сотрудники
+            </button>
+            <button class="tab" onclick="switchTab('emails')">
+                <i class="tab-icon fas fa-envelope"></i>
+                Email адреса
+            </button>
+            <button class="tab" onclick="switchTab('logs')">
+                <i class="tab-icon fas fa-history"></i>
+                История изменений
+            </button>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div id="employees-tab" class="tab-content active">
+            <div class="cards-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <i class="card-icon fas fa-user-plus"></i>
+                            Добавить сотрудника
+                        </h3>
+                    </div>
+                    <div id="employee-message-container"></div>
+                    <form id="employee-form">
+                        <input type="hidden" id="employee-id">
+
+                        <div class="form-group">
+                            <label class="form-label" for="employee-name">Имя сотрудника</label>
+                            <input type="text" id="employee-name" class="form-input" required
+                                   placeholder="Введите имя сотрудника">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="organization-select">Организация</label>
+                            <select id="organization-select" class="form-select" required>
+                                <option value="">Выберите организацию...</option>
+                            </select>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" id="submit-btn" class="btn btn-primary">
+                                <i class="fas fa-plus"></i> Добавить
+                            </button>
+                            <button type="button" id="update-btn" class="btn btn-secondary" style="display: none;">
+                                <i class="fas fa-save"></i> Сохранить
+                            </button>
+                            <button type="button" id="cancel-btn" class="btn btn-outline" style="display: none;">
+                                <i class="fas fa-times"></i> Отменить
+                            </button>
+                            <button type="button" id="clear-btn" class="btn btn-outline">
+                                <i class="fas fa-broom"></i> Очистить
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <i class="card-icon fas fa-building"></i>
+                            Организации
+                        </h3>
+                        <span class="badge badge-primary" id="org-count">0</span>
+                    </div>
+                    <div id="organizations-container">
+                        <div class="loading">Загрузка организаций...</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="card-icon fas fa-list"></i>
+                        Список сотрудников
+                    </h3>
+                </div>
+                <div id="employees-container">
+                    <div class="loading">Загрузка данных о сотрудниках...</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="emails-tab" class="tab-content">
+            <div class="cards-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <i class="card-icon fas fa-envelope-circle-check"></i>
+                            Управление email адресами
+                        </h3>
+                    </div>
+                    <div id="email-message-container"></div>
+                    <form id="email-form">
+                        <input type="hidden" id="email-id">
+
+                        <div class="form-group">
+                            <label class="form-label" for="email-address">Email адрес</label>
+                            <input type="email" id="email-address" class="form-input" required
+                                   placeholder="example@domain.com">
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" id="email-submit-btn" class="btn btn-primary">
+                                <i class="fas fa-plus"></i> Добавить
+                            </button>
+                            <button type="button" id="email-update-btn" class="btn btn-secondary" style="display: none;">
+                                <i class="fas fa-save"></i> Сохранить
+                            </button>
+                            <button type="button" id="email-cancel-btn" class="btn btn-outline" style="display: none;">
+                                <i class="fas fa-times"></i> Отменить
+                            </button>
+                            <button type="button" id="email-clear-btn" class="btn btn-outline">
+                                <i class="fas fa-broom"></i> Очистить
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="card-icon fas fa-envelopes-bulk"></i>
+                        Список email адресов
+                    </h3>
+                </div>
+                <div id="emails-container">
+                    <div class="loading">Загрузка email адресов...</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="logs-tab" class="tab-content">
+            <div class="table-container">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="card-icon fas fa-history"></i>
+                        История изменений в системе
+                    </h3>
+                    <div class="action-buttons">
+                        <button id="prev-page-btn" class="btn btn-outline" onclick="loadPrevPage()" disabled>
+                            <i class="fas fa-chevron-left"></i> Предыдущая
+                        </button>
+                        <span id="current-page-info" style="padding: 0 1rem; font-weight: 600;">Страница: 1</span>
+                        <button id="next-page-btn" class="btn btn-outline" onclick="loadNextPage()">
+                            Следующая <i class="fas fa-chevron-right"></i>
+                        </button>
+
+                        <div style="margin-left: auto;">
+                            <label for="page-size" style="margin-right: 0.5rem;">Записей на странице:</label>
+                            <select id="page-size" class="form-select" style="width: auto; display: inline-block;" onchange="changePageSize()">
+                                <option value="10">10</option>
+                                <option value="20" selected>20</option>
+                                <option value="50">50</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="logs-container">
+                    <div class="loading">Загрузка истории изменений...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="delete-modal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title">
+                <i class="fas fa-exclamation-triangle" style="color: var(--danger-color); margin-right: 0.5rem;"></i>
+                Подтверждение удаления
+            </h3>
+            <button class="modal-close" onclick="closeDeleteModal()">×</button>
+        </div>
+        <p id="delete-message">Вы уверены, что хотите удалить этого сотрудника?</p>
+        <div class="form-actions">
+            <button type="button" class="btn btn-danger" onclick="confirmDelete()">
+                <i class="fas fa-trash"></i> Удалить
+            </button>
+            <button type="button" class="btn btn-outline" onclick="closeDeleteModal()">
+                <i class="fas fa-times"></i> Отмена
+            </button>
+        </div>
+    </div>
+</div>
+
+<div id="delete-email-modal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title">
+                <i class="fas fa-exclamation-triangle" style="color: var(--danger-color); margin-right: 0.5rem;"></i>
+                Подтверждение удаления
+            </h3>
+            <button class="modal-close" onclick="closeDeleteEmailModal()">×</button>
+        </div>
+        <p id="delete-email-message">Вы уверены, что хотите удалить этот email адрес?</p>
+        <div class="form-actions">
+            <button type="button" class="btn btn-danger" onclick="confirmDeleteEmail()">
+                <i class="fas fa-trash"></i> Удалить
+            </button>
+            <button type="button" class="btn btn-outline" onclick="closeDeleteEmailModal()">
+                <i class="fas fa-times"></i> Отмена
+            </button>
+        </div>
+    </div>
+</div>
+
+<script type="text/xsl" id="employees-xsl"><?xml version="1.0" encoding="UTF-8"?>
+    <xsl:stylesheet version="1.0"
+        xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+
+        <xsl:output method="html" encoding="UTF-8" indent="yes"/>
+
+        <xsl:template match="/">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Имя</th>
+                        <th>Организация</th>
+                        <th>Код организации</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <xsl:choose>
+                        <xsl:when test="/List/item">
+                            <xsl:apply-templates select="/List/item"/>
+                        </xsl:when>
+                        <xsl:otherwise>
+                            <xsl:apply-templates select="//item"/>
+                        </xsl:otherwise>
+                    </xsl:choose>
+                </tbody>
+            </table>
+        </xsl:template>
+
+        <xsl:template match="item">
+            <tr>
+                <td><span class="badge badge-secondary"><xsl:value-of select="id"/></span></td>
+                <td><strong><xsl:value-of select="name"/></strong></td>
+                <td>
+                    <xsl:choose>
+                        <xsl:when test="organizationDTO/name">
+                            <xsl:value-of select="organizationDTO/name"/>
+                        </xsl:when>
+                        <xsl:otherwise>Не указано</xsl:otherwise>
+                    </xsl:choose>
+                </td>
+                <td>
+                    <xsl:choose>
+                        <xsl:when test="organizationDTO/code">
+                            <span class="badge badge-primary"><xsl:value-of select="organizationDTO/code"/></span>
+                        </xsl:when>
+                        <xsl:otherwise>—</xsl:otherwise>
+                    </xsl:choose>
+                </td>
+                <td class="actions-cell">
+                    <div class="action-buttons">
+                        <button class="btn btn-warning btn-sm" onclick="editEmployee({id})">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-danger btn-sm" onclick="showDeleteModal({id}, '{name}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        </xsl:template>
+
+    </xsl:stylesheet>
+</script>
+
+<script type="text/xsl" id="organizations-xsl"><?xml version="1.0" encoding="UTF-8"?>
+    <xsl:stylesheet version="1.0"
+        xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+
+        <xsl:output method="html" encoding="UTF-8" indent="yes"/>
+
+        <xsl:template match="/">
+            <div style="max-height: 300px; overflow-y: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Название</th>
+                            <th>Код</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <xsl:choose>
+                            <xsl:when test="/List/item">
+                                <xsl:apply-templates select="/List/item"/>
+                            </xsl:when>
+                            <xsl:otherwise>
+                                <xsl:apply-templates select="//item"/>
+                            </xsl:otherwise>
+                        </xsl:choose>
+                    </tbody>
+                </table>
+            </div>
+        </xsl:template>
+
+        <xsl:template match="item">
+            <tr>
+                <td><span class="badge badge-secondary"><xsl:value-of select="id"/></span></td>
+                <td><strong><xsl:value-of select="name"/></strong></td>
+                <td><span class="badge badge-primary"><xsl:value-of select="code"/></span></td>
+            </tr>
+        </xsl:template>
+
+    </xsl:stylesheet>
+</script>
+
+<script type="text/xsl" id="logs-xsl"><?xml version="1.0" encoding="UTF-8"?>
+    <xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+        <xsl:output method="html" encoding="UTF-8" indent="yes"/>
+
+        <xsl:template match="/Page">
+            <div id="logs-data-container" style="display: none;"
+                 data-page="{number}"
+                 data-has-next="{last}">
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Сущность</th>
+                        <th>Дата изменения</th>
+                        <th>Действие</th>
+                        <th>Измененные атрибуты</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <xsl:apply-templates select="content/item"/>
+                </tbody>
+            </table>
+        </xsl:template>
+
+        <xsl:template match="item">
+            <tr>
+                <td>
+                    <span class="badge badge-primary">
+                        <xsl:value-of select="entity"/>
+                    </span>
+                </td>
+                <td>
+                    <xsl:variable name="changeTime" select="changeTime"/>
+                    <xsl:value-of select="substring($changeTime, 1, 10)"/>
+                    <br/>
+                    <small style="color: var(--text-secondary);">
+                        <xsl:value-of select="substring($changeTime, 12, 5)"/>
+                    </small>
+                </td>
+                <td>
+                    <xsl:variable name="action" select="action"/>
+                    <span class="status-badge">
+                        <xsl:attribute name="class">
+                            <xsl:choose>
+                                <xsl:when test="$action = 'CREATE'">status-badge status-active</xsl:when>
+                                <xsl:when test="$action = 'UPDATE'">status-badge status-warning</xsl:when>
+                                <xsl:when test="$action = 'DELETE'">status-badge status-inactive</xsl:when>
+                                <xsl:otherwise>status-badge</xsl:otherwise>
+                            </xsl:choose>
+                        </xsl:attribute>
+                        <xsl:value-of select="$action"/>
+                    </span>
+                </td>
+                <td>
+                    <div style="max-width: 300px; word-wrap: break-word;">
+                        <xsl:choose>
+                            <xsl:when test="string-length(changeAttributes) > 100">
+                                <span class="change-preview">
+                                    <xsl:value-of select="substring(changeAttributes, 1, 100)"/>...
+                                </span>
+                                <button class="btn btn-sm btn-outline" onclick="showFullText(this)"
+                                        style="margin-left: 5px; padding: 2px 5px; font-size: 0.7rem;">
+                                    Показать все
+                                </button>
+                                <span class="full-text" style="display: none;">
+                                    <xsl:value-of select="changeAttributes"/>
+                                </span>
+                            </xsl:when>
+                            <xsl:otherwise>
+                                <xsl:value-of select="changeAttributes"/>
+                                <xsl:if test="string-length(changeAttributes) = 0">—</xsl:if>
+                            </xsl:otherwise>
+                        </xsl:choose>
+                    </div>
+                </td>
+            </tr>
+        </xsl:template>
+
+    </xsl:stylesheet>
+</script>
+
+
+
+<script>
+    const API_BASE_URL = 'http://localhost:8080/api';
+    let currentEmployeeId = null;
+    let currentEmailId = null;
+    let organizations = [];
+    let emails = [];
+
+
+    async function loadEmails() {
+        try {
+            const response = await fetch(`${API_BASE_URL}/email-logs`, {
+                headers: {
+                    'Accept': 'application/json'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            emails = await response.json();
+            renderEmailsTable();
+
+        } catch (error) {
+            console.error('Error loading emails:', error);
+            showEmailMessage('Ошибка загрузки email адресов', 'error');
+        }
+    }
+
+    function renderEmailsTable() {
+        const container = document.getElementById('emails-container');
+
+        if (!emails || emails.length === 0) {
+            container.innerHTML = '<div class="info">Нет email адресов. Добавьте первый email.</div>';
+            return;
+        }
+
+        let html = `
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Email адрес</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+        `;
+
+        emails.forEach(email => {
+            html += `
+                <tr>
+                    <td>${email.id}</td>
+                    <td>${escapeHtml(email.email)}</td>
+                    <td class="actions-cell">
+                        <div class="email-actions">
+                            <button class="btn-edit" onclick="editEmail(${email.id})">Изменить</button>
+                            <button class="btn-delete" onclick="showDeleteEmailModal(${email.id}, '${escapeHtml(email.email)}')">Удалить</button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        });
+
+        html += '</tbody></table>';
+        container.innerHTML = html;
+    }
+
+    async function addEmail(emailData) {
+        try {
+            const response = await fetch(`${API_BASE_URL}/email-logs`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify(emailData)
+            });
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                throw new Error(errorText || `HTTP error! status: ${response.status}`);
+            }
+
+            showEmailMessage('Email адрес успешно добавлен', 'success');
+            clearEmailForm();
+            loadEmails();
+
+        } catch (error) {
+            console.error('Error adding email:', error);
+            showEmailMessage(`Ошибка при добавлении email: ${error.message}`, 'error');
+        }
+    }
+
+    async function updateEmail(emailData) {
+        try {
+            const response = await fetch(`${API_BASE_URL}/email-logs`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify(emailData)
+            });
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                throw new Error(errorText || `HTTP error! status: ${response.status}`);
+            }
+
+            showEmailMessage('Email адрес успешно обновлен', 'success');
+            clearEmailForm();
+            loadEmails();
+
+        } catch (error) {
+            console.error('Error updating email:', error);
+            showEmailMessage(`Ошибка при обновлении email: ${error.message}`, 'error');
+        }
+    }
+
+    async function deleteEmail(id) {
+        try {
+            const response = await fetch(`${API_BASE_URL}/email-logs/${id}`, {
+                method: 'DELETE',
+                headers: {
+                    'Accept': 'application/json'
+                }
+            });
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                throw new Error(errorText || `HTTP error! status: ${response.status}`);
+            }
+
+            showEmailMessage('Email адрес успешно удален', 'success');
+            loadEmails();
+
+        } catch (error) {
+            console.error('Error deleting email:', error);
+            showEmailMessage(`Ошибка при удалении email: ${error.message}`, 'error');
+        }
+    }
+
+    async function editEmail(id) {
+        try {
+            const response = await fetch(`${API_BASE_URL}/email-logs/${id}`, {
+                headers: {
+                    'Accept': 'application/json'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const email = await response.json();
+
+            document.getElementById('email-id').value = email.id;
+            document.getElementById('email-address').value = email.email;
+
+            document.getElementById('email-submit-btn').style.display = 'none';
+            document.getElementById('email-update-btn').style.display = 'block';
+            document.getElementById('email-cancel-btn').style.display = 'block';
+
+            currentEmailId = email.id;
+
+            showEmailMessage('Режим редактирования', 'success');
+
+        } catch (error) {
+            console.error('Error loading email:', error);
+            showEmailMessage(`Ошибка загрузки данных email: ${error.message}`, 'error');
+        }
+    }
+
+    function clearEmailForm() {
+        document.getElementById('email-id').value = '';
+        document.getElementById('email-address').value = '';
+
+        document.getElementById('email-submit-btn').style.display = 'block';
+        document.getElementById('email-update-btn').style.display = 'none';
+        document.getElementById('email-cancel-btn').style.display = 'none';
+
+        currentEmailId = null;
+    }
+
+    function showEmailMessage(message, type) {
+        const container = document.getElementById('email-message-container');
+        const messageDiv = document.createElement('div');
+        messageDiv.className = type === 'error' ? 'error' : 'success';
+        messageDiv.textContent = message;
+
+        container.innerHTML = '';
+        container.appendChild(messageDiv);
+
+        setTimeout(() => {
+            messageDiv.remove();
+        }, 5000);
+    }
+
+    function showDeleteEmailModal(id, email) {
+        currentEmailId = id;
+        document.getElementById('delete-email-message').textContent =
+            `Вы уверены, что хотите удалить email адрес "${email}"?`;
+        document.getElementById('delete-email-modal').style.display = 'flex';
+    }
+
+    function closeDeleteEmailModal() {
+        document.getElementById('delete-email-modal').style.display = 'none';
+        currentEmailId = null;
+    }
+
+    function confirmDeleteEmail() {
+        if (currentEmailId) {
+            deleteEmail(currentEmailId);
+            closeDeleteEmailModal();
+        }
+    }
+
+    function escapeHtml(text) {
+        if (!text) return '';
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function switchTab(tabName) {
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.classList.remove('active');
+        });
+        document.querySelectorAll('.tab-content').forEach(content => {
+            content.classList.remove('active');
+        });
+
+        document.querySelector(`.tab[onclick*="${tabName}"]`).classList.add('active');
+        document.getElementById(`${tabName}-tab`).classList.add('active');
+
+        if (tabName === 'emails') {
+            loadEmails();
+        }
+    }
+
+    document.getElementById('email-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const emailData = {
+            email: document.getElementById('email-address').value
+        };
+
+        addEmail(emailData);
+    });
+
+    document.getElementById('email-update-btn').addEventListener('click', function() {
+        if (!currentEmailId) return;
+
+        const emailData = {
+            id: currentEmailId,
+            email: document.getElementById('email-address').value
+        };
+
+        updateEmail(emailData);
+    });
+
+    document.getElementById('email-cancel-btn').addEventListener('click', clearEmailForm);
+
+    document.getElementById('email-clear-btn').addEventListener('click', clearEmailForm);
+
+
+    async function loadDataWithXSL(endpoint, xslTemplateId, containerId) {
+        try {
+            const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+                headers: {
+                    'Accept': 'application/xml'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const xmlText = await response.text();
+            const parser = new DOMParser();
+            const xmlDoc = parser.parseFromString(xmlText, "application/xml");
+
+            const parserError = xmlDoc.querySelector('parsererror');
+            if (parserError) {
+                throw new Error('Неверный XML формат');
+            }
+
+            applyXSLT(xmlDoc, xslTemplateId, containerId);
+
+        } catch (error) {
+            console.error(`Error loading ${endpoint}:`, error);
+            document.getElementById(containerId).innerHTML =
+                `<div class="error">Ошибка загрузки данных: ${error.message}</div>`;
+        }
+    }
+
+    function applyXSLT(xmlDoc, xslTemplateId, containerId) {
+        try {
+            const xslTemplate = document.getElementById(xslTemplateId);
+            const xslText = xslTemplate.textContent || xslTemplate.innerHTML;
+            const cleanedXslText = xslText.trim();
+
+            const xslParser = new DOMParser();
+            const xslDoc = xslParser.parseFromString(cleanedXslText, "application/xml");
+
+            const xslError = xslDoc.querySelector('parsererror');
+            if (xslError) {
+                throw new Error('Ошибка в XSL шаблоне');
+            }
+
+            if (typeof XSLTProcessor === 'undefined') {
+                throw new Error('Браузер не поддерживает XSLTProcessor');
+            }
+
+            const xsltProcessor = new XSLTProcessor();
+            xsltProcessor.importStylesheet(xslDoc);
+
+            const resultFragment = xsltProcessor.transformToFragment(xmlDoc, document);
+
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            container.appendChild(resultFragment);
+
+            if (containerId === 'logs-container') {
+                updateLogsPaginationUIFromData();
+            }
+
+        } catch (error) {
+            console.error('Ошибка XSLT:', error);
+            document.getElementById(containerId).innerHTML =
+                `<div class="error">Ошибка обработки данных: ${error.message}</div>`;
+        }
+    }
+
+    function updateLogsPaginationUIFromData() {
+        const dataContainer = document.getElementById('logs-data-container');
+        if (!dataContainer) return;
+
+        const currentPage = parseInt(dataContainer.dataset.page) || 0;
+        const hasNextPage = dataContainer.dataset.hasNext === 'false';
+
+        currentLogsPage = currentPage;
+        hasNextLogsPage = hasNextPage;
+
+        updateLogsPaginationUI();
+    }
+
+    async function loadOrganizations() {
+        try {
+            const response = await fetch(`${API_BASE_URL}/organizations`, {
+                headers: {
+                    'Accept': 'application/json'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            organizations = await response.json();
+            populateOrganizationSelect();
+
+        } catch (error) {
+            console.error('Error loading organizations:', error);
+            showMessage('Ошибка загрузки организаций', 'error');
+        }
+    }
+
+    function populateOrganizationSelect() {
+        const select = document.getElementById('organization-select');
+        select.innerHTML = '<option value="">Выберите организацию...</option>';
+
+        organizations.forEach(org => {
+            const option = document.createElement('option');
+            option.value = org.id;
+            option.textContent = `${org.name} (${org.code})`;
+            select.appendChild(option);
+        });
+    }
+
+    async function addEmployee(employeeData) {
+        try {
+            const response = await fetch(`${API_BASE_URL}/employees`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify(employeeData)
+            });
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                throw new Error(errorText || `HTTP error! status: ${response.status}`);
+            }
+
+            showMessage('Сотрудник успешно добавлен', 'success');
+            clearForm();
+            loadAllData();
+
+        } catch (error) {
+            console.error('Error adding employee:', error);
+            showMessage(`Ошибка при добавлении сотрудника: ${error.message}`, 'error');
+        }
+    }
+
+    async function updateEmployee(employeeData) {
+        try {
+            const response = await fetch(`${API_BASE_URL}/employees`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify(employeeData)
+            });
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                throw new Error(errorText || `HTTP error! status: ${response.status}`);
+            }
+
+            showMessage('Сотрудник успешно обновлен', 'success');
+            clearForm();
+            loadAllData();
+
+        } catch (error) {
+            console.error('Error updating employee:', error);
+            showMessage(`Ошибка при обновлении сотрудника: ${error.message}`, 'error');
+        }
+    }
+
+    async function deleteEmployee(id) {
+        try {
+            const response = await fetch(`${API_BASE_URL}/employees/${id}`, {
+                method: 'DELETE',
+                headers: {
+                    'Accept': 'application/json'
+                }
+            });
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                throw new Error(errorText || `HTTP error! status: ${response.status}`);
+            }
+
+            showMessage('Сотрудник успешно удален', 'success');
+            loadAllData();
+
+        } catch (error) {
+            console.error('Error deleting employee:', error);
+            showMessage(`Ошибка при удалении сотрудника: ${error.message}`, 'error');
+        }
+    }
+
+    function showMessage(message, type) {
+        const container = document.getElementById('employee-message-container');
+        const messageDiv = document.createElement('div');
+        messageDiv.className = type === 'error' ? 'error' : 'success';
+        messageDiv.textContent = message;
+
+        container.innerHTML = '';
+        container.appendChild(messageDiv);
+
+        setTimeout(() => {
+            messageDiv.remove();
+        }, 5000);
+    }
+
+    function clearForm() {
+        document.getElementById('employee-id').value = '';
+        document.getElementById('employee-name').value = '';
+        document.getElementById('organization-select').value = '';
+
+        document.getElementById('submit-btn').style.display = 'block';
+        document.getElementById('update-btn').style.display = 'none';
+        document.getElementById('cancel-btn').style.display = 'none';
+
+        currentEmployeeId = null;
+    }
+
+    function editEmployee(id) {
+        fetch(`${API_BASE_URL}/employees/${id}`, {
+            headers: {
+                'Accept': 'application/json'
+            }
+        })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(employee => {
+                document.getElementById('employee-id').value = employee.id;
+                document.getElementById('employee-name').value = employee.name;
+                document.getElementById('organization-select').value = employee.organizationDTO?.id || '';
+
+                document.getElementById('submit-btn').style.display = 'none';
+                document.getElementById('update-btn').style.display = 'block';
+                document.getElementById('cancel-btn').style.display = 'block';
+
+                currentEmployeeId = employee.id;
+
+                showMessage('Режим редактирования', 'success');
+            })
+            .catch(error => {
+                console.error('Error loading employee:', error);
+                showMessage(`Ошибка загрузки данных сотрудника: ${error.message}`, 'error');
+            });
+    }
+
+    function showDeleteModal(id, name) {
+        currentEmployeeId = id;
+        document.getElementById('delete-message').textContent =
+            `Вы уверены, что хотите удалить сотрудника "${name}"?`;
+        document.getElementById('delete-modal').style.display = 'flex';
+    }
+
+    function closeDeleteModal() {
+        document.getElementById('delete-modal').style.display = 'none';
+        currentEmployeeId = null;
+    }
+
+    function confirmDelete() {
+        if (currentEmployeeId) {
+            deleteEmployee(currentEmployeeId);
+            closeDeleteModal();
+        }
+    }
+
+    document.getElementById('employee-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const employeeData = {
+            name: document.getElementById('employee-name').value,
+            organizationDTO: {
+                id: parseInt(document.getElementById('organization-select').value)
+            }
+        };
+
+        addEmployee(employeeData);
+    });
+
+    document.getElementById('update-btn').addEventListener('click', function() {
+        if (!currentEmployeeId) return;
+
+        const employeeData = {
+            id: currentEmployeeId,
+            name: document.getElementById('employee-name').value,
+            organizationDTO: {
+                id: parseInt(document.getElementById('organization-select').value)
+            }
+        };
+
+        updateEmployee(employeeData);
+    });
+
+    document.getElementById('cancel-btn').addEventListener('click', clearForm);
+
+    document.getElementById('clear-btn').addEventListener('click', clearForm);
+
+    function loadAllData() {
+        loadDataWithXSL('/employees', 'employees-xsl', 'employees-container');
+        loadDataWithXSL('/organizations', 'organizations-xsl', 'organizations-container');
+        loadOrganizations();
+    }
+
+    function checkXSLTSupport() {
+        if (typeof XSLTProcessor === 'undefined') {
+            alert('Ваш браузер не поддерживает XSLT. Пожалуйста, используйте современный браузер.');
+            return false;
+        }
+        return true;
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        if (checkXSLTSupport()) {
+            loadAllData();
+            setInterval(loadAllData, 30000);
+        }
+    });
+
+
+    let currentLogsPage = 0;
+    let logsPageSize = 20;
+    let hasNextLogsPage = false;
+
+    async function loadLogs(page = 0, size = logsPageSize) {
+        try {
+            const container = document.getElementById('logs-container');
+            container.innerHTML = '<div class="loading">Загрузка логов...</div>';
+
+            const url = `${API_BASE_URL}/logs?page=${page}&size=${size}`;
+
+            console.log(`Загружаем логи: ${url}`);
+
+            const response = await fetch(url, {
+                headers: {
+                    'Accept': 'application/json'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const pageData = await response.json();
+            const logs = pageData.content || [];
+            const totalReceived = logs.length;
+
+            console.log(`Получено записей: ${totalReceived}, Размер страницы: ${size}`);
+
+            hasNextLogsPage = totalReceived > size && totalReceived <= size * 2;
+
+            console.log(`Есть следующая страница: ${hasNextLogsPage}`);
+
+            const logsToShow = totalReceived > size ? logs.slice(0, size) : logs;
+
+            console.log(`Показываем записей: ${logsToShow.length}`);
+
+            const xmlStr = createLogsXML(pageData, logsToShow, page, size, hasNextLogsPage);
+            const parser = new DOMParser();
+            const xmlDoc = parser.parseFromString(xmlStr, "application/xml");
+
+            const parserError = xmlDoc.querySelector('parsererror');
+            if (parserError) {
+                throw new Error('Неверный XML формат при создании данных логов');
+            }
+
+            applyXSLT(xmlDoc, 'logs-xsl', 'logs-container');
+
+            currentLogsPage = page;
+
+            updateLogsPaginationUI();
+
+            if (logsToShow.length === 0) {
+                container.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-state-icon">
+                        <i class="fas fa-history"></i>
+                    </div>
+                    <h3 class="empty-state-title">Нет данных</h3>
+                    <p class="empty-state-text">История изменений пуста</p>
+                </div>
+            `;
+            }
+
+        } catch (error) {
+            console.error('Error loading logs:', error);
+            document.getElementById('logs-container').innerHTML =
+                `<div class="message message-error">
+                <i class="fas fa-exclamation-circle"></i>
+                Ошибка загрузки логов: ${error.message}
+            </div>`;
+        }
+    }
+
+
+    function createLogsXML(pageData, logs) {
+        let xml = `<?xml version="1.0" encoding="UTF-8"?>
+<Page>
+    <number>${pageData.number || currentLogsPage}</number>
+    <size>${pageData.size || logsPageSize}</size>
+    <totalElements>${pageData.totalElements || logs.length}</totalElements>
+    <totalPages>${pageData.totalPages || 1}</totalPages>
+    <first>${pageData.first || (currentLogsPage === 0)}</first>
+    <last>${pageData.last || !hasNextLogsPage}</last>
+    <content>`;
+
+        logs.forEach(log => {
+            xml += `
+        <item>
+            <entity>${escapeXml(log.entity || '')}</entity>
+            <changeTime>${escapeXml(log.changeTime || '')}</changeTime>
+            <action>${escapeXml(log.action || '')}</action>
+            <changeAttributes>${escapeXml(log.changeAttributes || '')}</changeAttributes>
+        </item>`;
+        });
+
+        xml += `
+    </content>
+</Page>`;
+
+        return xml;
+    }
+
+    function escapeXml(text) {
+        if (!text) return '';
+        return text.toString()
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&apos;');
+    }
+
+    function updateLogsPaginationUI() {
+        const prevBtn = document.getElementById('prev-page-btn');
+        const nextBtn = document.getElementById('next-page-btn');
+        const pageInfo = document.getElementById('current-page-info');
+
+        if (!prevBtn || !nextBtn || !pageInfo) return;
+
+        prevBtn.disabled = currentLogsPage === 0;
+
+        nextBtn.disabled = !hasNextLogsPage;
+
+        pageInfo.textContent = `Страница: ${currentLogsPage + 1}`;
+
+        if (!hasNextLogsPage) {
+            nextBtn.innerHTML = 'Последняя <i class="fas fa-ban"></i>';
+            nextBtn.disabled = true;
+        } else {
+            nextBtn.innerHTML = 'Следующая <i class="fas fa-chevron-right"></i>';
+            nextBtn.disabled = false;
+        }
+    }
+
+    function loadNextPage() {
+        if (hasNextLogsPage) {
+            loadLogs(currentLogsPage + 1, logsPageSize);
+        }
+    }
+
+    function loadPrevPage() {
+        if (currentLogsPage > 0) {
+            loadLogs(currentLogsPage - 1, logsPageSize);
+        }
+    }
+
+    function changePageSize() {
+        logsPageSize = parseInt(document.getElementById('page-size').value);
+        loadLogs(0, logsPageSize);
+    }
+
+    async function initLogs() {
+        if (document.getElementById('logs-container')) {
+            await loadLogs(0, logsPageSize);
+
+            document.getElementById('page-size').value = logsPageSize;
+            updateLogsPaginationUI();
+        }
+    }
+
+    function loadAllData() {
+        loadDataWithXSL('/employees', 'employees-xsl', 'employees-container');
+        loadDataWithXSL('/organizations', 'organizations-xsl', 'organizations-container');
+        loadOrganizations();
+        initLogs();
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        if (checkXSLTSupport()) {
+            loadAllData();
+            setInterval(() => {
+                if (document.getElementById('logs-container')) {
+                    loadLogs(currentLogsPage, logsPageSize);
+                }
+            }, 30000);
+        }
+    });
+</script>
+</body>
+</html>

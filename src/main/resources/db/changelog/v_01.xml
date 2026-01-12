@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.9.xsd">
+
+    <changeSet id="1.create_organization_table" author="senkevich">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="organization"/>
+            </not>
+        </preConditions>
+
+        <createSequence sequenceName="organization_seq" startValue="1" incrementBy="1"/>
+
+        <createTable tableName="organization">
+            <column name="id" type="bigint" defaultValueComputed="nextval('organization_seq')">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="varchar"/>
+            <column name="code" type="varchar"/>
+        </createTable>
+
+        <addPrimaryKey tableName="organization" columnNames="id"/>
+
+        <loadData file="../data/init_organization.csv" relativeToChangelogFile="true" tableName="organization" separator=";"/>
+    </changeSet>
+
+    <changeSet id="2.create_employee_table" author="senkevich">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="employee"/>
+            </not>
+        </preConditions>
+
+        <createSequence sequenceName="employee_seq" startValue="1" incrementBy="1"/>
+
+        <createTable tableName="employee">
+            <column name="id" type="bigint" defaultValueComputed="nextval('employee_seq')">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="varchar"/>
+            <column name="organization_id" type="bigint"/>
+        </createTable>
+
+        <addPrimaryKey tableName="employee" columnNames="id"/>
+
+        <addForeignKeyConstraint baseTableName="employee"
+                                 baseColumnNames="organization_id"
+                                 constraintName="fk_employee_organization"
+                                 referencedTableName="organization"
+                                 referencedColumnNames="id"/>
+    </changeSet>
+
+    <changeSet id="3.create_logs_table" author="generalova">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="logs"/>
+            </not>
+        </preConditions>
+
+        <createTable tableName="logs">
+            <column name="entity" type="varchar"/>
+            <column name="change_time" type="timestamp"/>
+            <column name="action" type="varchar"/>
+            <column name="change_attributes" type="varchar"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="4.create_email_for_logs_table" author="generalova">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="email_for_logs"/>
+            </not>
+        </preConditions>
+
+        <createSequence sequenceName="email_for_logs_seq" startValue="1" incrementBy="1"/>
+
+        <createTable tableName="email_for_logs">
+            <column name="id" type="bigint" defaultValueComputed="nextval('email_for_logs_seq')">
+                <constraints nullable="false"/>
+            </column>
+            <column name="email" type="varchar"/>
+        </createTable>
+
+        <addPrimaryKey tableName="email_for_logs" columnNames="id"/>
+    </changeSet>
+
+</databaseChangeLog>
